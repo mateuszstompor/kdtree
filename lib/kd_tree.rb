@@ -6,6 +6,8 @@ module Kd
   class DimensionError < StandardError; end
 
   class Tree
+    include Enumerable
+
     attr_reader :dimension, :size
 
     class Node
@@ -56,6 +58,21 @@ module Kd
         @root = node
       end
       value
+    end
+
+    # Yield stored values in the same root-left-right order as retrieve.
+    def each
+      return enum_for(:each) unless block_given?
+
+      stack = []
+      stack << @root if @root
+      until stack.empty?
+        node = stack.pop
+        yield node.value
+        stack << node.right if node.right
+        stack << node.left if node.left
+      end
+      self
     end
 
     def retrieve(ranges)
